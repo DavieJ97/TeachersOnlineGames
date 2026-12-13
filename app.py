@@ -13,6 +13,8 @@ import resend
 import os
 import hmac
 import secrets
+import time
+from collections import deque
 from datetime import date, datetime
 from urllib.parse import urlsplit
 import zipfile
@@ -831,6 +833,15 @@ def contact():
 
         # For now, just check that we received the data
         try:
+            # Replies go straight to the teacher who submitted the form.
+            reply_address = (email or "").strip()
+            if (
+                "@" not in reply_address
+                or "\n" in reply_address
+                or "\r" in reply_address
+            ):
+                reply_address = ""
+
             params = {
                 "from": "onboarding@resend.dev",
                 "to": "officialteachersonline@gmail.com",
@@ -864,6 +875,9 @@ def contact():
                     </p>
                 """
             }
+
+            if reply_address:
+                params["reply_to"] = reply_address
 
             resend.Emails.send(params)
 
@@ -935,8 +949,40 @@ def worksheet_generator():
 
     return render_template("worksheet.html")
 
+# Simple in-memory rate limit for the translation API (per IP, per minute).
+translate_requests = {}
+TRANSLATE_RATE_LIMIT = 30
+TRANSLATE_MAX_CHARS = 5000
+
+
 @app.route("/api/translate", methods=["POST"])
 def api_translate():
+    client_ip = (
+        request.headers.get("X-Forwarded-For", request.remote_addr or "unknown")
+        .split(",")[0]
+        .strip()
+    )
+    now = time.time()
+    if len(translate_requests) > 5000:
+        # Drop stale entries so the table cannot grow without bound.
+        stale = [
+            ip for ip, stamps in translate_requests.items()
+            if not stamps or now - stamps[-1] > 120
+        ]
+        for ip in stale:
+            translate_requests.pop(ip, None)
+        if len(translate_requests) > 5000:
+            translate_requests.clear()
+    window = translate_requests.setdefault(client_ip, deque())
+    while window and now - window[0] > 60:
+        window.popleft()
+    if len(window) >= TRANSLATE_RATE_LIMIT:
+        return jsonify({
+            "translation": "",
+            "error": "Too many translation requests. Please try again in a minute."
+        }), 429
+    window.append(now)
+
     payload = request.get_json(silent=True) or {}
 
     text = (payload.get("text") or "").strip()
@@ -945,6 +991,12 @@ def api_translate():
 
     if not text:
         return jsonify({"translation": ""})
+
+    if len(text) > TRANSLATE_MAX_CHARS:
+        return jsonify({
+            "translation": "",
+            "error": "Text is too long to translate (5000 character limit)."
+        }), 400
 
     try:
         translated = GoogleTranslator(
@@ -1173,4 +1225,6 @@ def add_formatted_title(
     )
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Debug mode is opt-in via FLASK_DEBUG=1: the Werkzeug debugger would
+    # otherwise let anyone run code on the server if this ever ran publicly.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
