@@ -7,6 +7,28 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
+    <!-- SEO -->
+    <meta name="description"
+          content="Free classroom games and worksheet generators for teachers. Battleship, 4 in a Row, Mine Rush, word searches and more. No PowerPoint needed, just open and play.">
+    <link rel="canonical"
+          href="https://www.teachersonline.app{{ request.path }}">
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TeachersOnline">
+    <meta property="og:title"
+          content="{% block og_title %}TeachersOnline - Classroom Games and Worksheet Generators{% endblock %}">
+    <meta property="og:description"
+          content="{% block og_description %}Free classroom games and worksheet generators for teachers. Battleship, 4 in a Row, Mine Rush, word searches and more. No PowerPoint needed, just open and play.{% endblock %}">
+    <meta property="og:url" content="https://www.teachersonline.app{{ request.path }}">
+    <meta property="og:image" content="https://www.teachersonline.app/static/images/logos/logo-big.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title"
+          content="{% block twitter_title %}TeachersOnline - Classroom Games and Worksheet Generators{% endblock %}">
+    <meta name="twitter:description"
+          content="{% block twitter_description %}Free classroom games and worksheet generators for teachers. Battleship, 4 in a Row, Mine Rush, word searches and more. No PowerPoint needed, just open and play.{% endblock %}">
+    <meta name="twitter:image" content="https://www.teachersonline.app/static/images/logos/logo-big.png">
+
     <script>
         (() => {
             const savedTheme = {{ current_theme | tojson }};
@@ -20,7 +42,7 @@
 
     <title>
         {% block title %}
-            Teachers Online
+            TeachersOnline
         {% endblock %}
     </title>
 
