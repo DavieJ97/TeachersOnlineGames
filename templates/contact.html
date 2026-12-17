@@ -47,6 +47,9 @@
 
                         <form method="post" action="{{ url_for('contact') }}">
 
+                            <!-- CSRF token -->
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
                             <!-- Honeypot -->
                             <div class="d-none">
 
@@ -213,6 +216,17 @@
 
                             </div>
 
+
+                            {% if turnstile_site_key %}
+                            <!-- Cloudflare Turnstile -->
+                            <div class="mb-3">
+                                <div class="cf-turnstile"
+                                        data-sitekey="{{ turnstile_site_key }}">
+                                </div>
+                            </div>
+
+                            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                            {% endif %}
 
                             <button type="submit"
                                     class="btn btn-primary">

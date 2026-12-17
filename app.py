@@ -12,11 +12,14 @@ from flask import (
 import resend
 import os
 import hmac
+import json
+import re
 import secrets
 import time
 from collections import deque
 from datetime import date, datetime
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
+import urllib.request
 import zipfile
 from markupsafe import escape
 from docx import Document
@@ -798,6 +801,70 @@ def settings():
     )
 
 
+CONTACT_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
+CONTACT_RATE_LIMIT = 5        # submissions per IP...
+CONTACT_RATE_WINDOW = 600     # ...per 10 minutes
+_contact_rate_log = {}
+
+
+def _contact_client_ip():
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "unknown"
+
+
+def _contact_rate_limited(ip):
+    now = time.monotonic()
+    recent = [
+        timestamp
+        for timestamp in _contact_rate_log.get(ip, [])
+        if now - timestamp < CONTACT_RATE_WINDOW
+    ]
+    _contact_rate_log[ip] = recent
+    return len(recent) >= CONTACT_RATE_LIMIT
+
+
+def _contact_record_hit(ip):
+    now = time.monotonic()
+    recent = [
+        timestamp
+        for timestamp in _contact_rate_log.get(ip, [])
+        if now - timestamp < CONTACT_RATE_WINDOW
+    ]
+    recent.append(now)
+    _contact_rate_log[ip] = recent
+
+
+def _verify_turnstile(remote_ip):
+    """Cloudflare Turnstile check. Skips itself until keys are configured."""
+    secret = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()
+    if not secret:
+        return True
+
+    token = request.form.get("cf-turnstile-response", "")
+    if not token:
+        return False
+
+    try:
+        payload = urlencode({
+            "secret": secret,
+            "response": token,
+            "remoteip": remote_ip
+        }).encode("utf-8")
+        verify_request = urllib.request.Request(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data=payload
+        )
+        with urllib.request.urlopen(verify_request, timeout=5) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except Exception as error:
+        app.logger.warning("Turnstile verification request failed: %s", error)
+        return False
+
+    return bool(result.get("success"))
+
+
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
     if request.method == "POST":
@@ -809,15 +876,34 @@ def contact():
         game = request.form.get("game", "").strip()
         website = request.form.get("website", "").strip()
 
+        client_ip = _contact_client_ip()
+
+        if website:
+            # Almost certainly a bot
+            return redirect(url_for("contact"))
+
+        if _contact_rate_limited(client_ip):
+            flash(
+                "Too many messages sent from this connection. Please wait a few minutes and try again.",
+                "warning"
+            )
+            return redirect(url_for("contact"))
+
+        expected_token = session.get("_contact_csrf_token", "")
+        provided_token = request.form.get("csrf_token", "")
+        if not expected_token or not hmac.compare_digest(expected_token, provided_token):
+            flash("Your form session expired. Please try again.", "warning")
+            return redirect(url_for("contact"))
+
+        if not name or not email or not message:
+            flash("Please complete all required fields.", "danger")
+            return redirect(url_for("contact"))
+
         safe_name = escape(name)
         safe_email = escape(email)
         safe_message = escape(message)
         safe_reason = escape(reason)
         safe_game = escape(game)
-
-        if website:
-            # Almost certainly a bot
-            return redirect(url_for("contact"))
 
         if len(name) > 100:
             flash("Name is too long.", "danger")
@@ -830,6 +916,16 @@ def contact():
         if len(message) > 5000:
             flash("Message is too long.", "danger")
             return redirect(url_for("contact"))
+
+        if not CONTACT_EMAIL_PATTERN.fullmatch(email):
+            flash("Please enter a valid email address.", "danger")
+            return redirect(url_for("contact"))
+
+        if not _verify_turnstile(client_ip):
+            flash("Captcha verification failed. Please try again.", "danger")
+            return redirect(url_for("contact"))
+
+        _contact_record_hit(client_ip)
 
         # For now, just check that we received the data
         try:
@@ -888,7 +984,7 @@ def contact():
 
         except Exception as e:
 
-            print("CONTACT FORM ERROR:", e)
+            app.logger.warning("Contact form email failed: %s", e)
 
             flash(
                 "Sorry, something went wrong. Please try again later.",
@@ -896,7 +992,17 @@ def contact():
             )
 
         return redirect(url_for("contact"))
-    return render_template("contact.html")
+
+    csrf_token = session.get("_contact_csrf_token")
+    if not csrf_token:
+        csrf_token = secrets.token_urlsafe(32)
+        session["_contact_csrf_token"] = csrf_token
+
+    return render_template(
+        "contact.html",
+        csrf_token=csrf_token,
+        turnstile_site_key=os.environ.get("TURNSTILE_SITE_KEY", "")
+    )
 
 
 @app.route("/games/mine-rush")
