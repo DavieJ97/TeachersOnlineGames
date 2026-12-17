@@ -194,6 +194,7 @@ main {
 }
 
 .back-to-games {
+    margin-right: auto;
     color: var(--bs-light);
     text-decoration: none;
     font-weight: 600;
@@ -203,10 +204,10 @@ main {
     color: var(--bs-warning);
 }
 
-.game-help-button {
-    margin-left: auto;
-    padding: 0;
 
+
+.game-help-button {
+    padding: 1rem;
     border: 0;
     background: transparent;
     color: var(--bs-light);
@@ -216,6 +217,20 @@ main {
 }
 
 .game-help-button:hover {
+    color: var(--bs-warning);
+}
+
+.game-fullscreen-button { 
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--bs-light);
+
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.game-fullscreen-button:hover {
     color: var(--bs-warning);
 }
 

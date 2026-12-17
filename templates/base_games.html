@@ -37,16 +37,28 @@
             Back to Games
         </a>
 
-        <button type="button"
-                class="game-help-button"
-                data-bs-toggle="modal"
-                data-bs-target="#game-help-modal"
-                aria-label="How to use this page"
-                title="How to use this page">
+        <div class="game-navbar-buttons">
+            <button type="button"
+                    id="fullscreen-toggle"
+                    class="game-fullscreen-button"
+                    aria-label="Toggle fullscreen"
+                    title="Toggle fullscreen">
 
-            <i class="bi bi-info-circle"></i>
+                <i class="bi bi-arrows-fullscreen" id="fullscreen-icon"></i>
 
-        </button>
+            </button>
+
+            <button type="button"
+                    class="game-help-button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#game-help-modal"
+                    aria-label="How to use this page"
+                    title="How to use this page">
+
+                <i class="bi bi-info-circle"></i>
+
+            </button>
+        </div>
     </nav>
 
     <main>
@@ -108,6 +120,33 @@
                 fileInput.click();
             });
         }
+
+        const fullscreenToggle = document.getElementById("fullscreen-toggle");
+        const fullscreenIcon = document.getElementById("fullscreen-icon");
+
+        fullscreenToggle.addEventListener("click", () => {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            } catch (error) {
+                console.error("Fullscreen API is not supported or an error occurred:", error);
+            }
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+            if (document.fullscreenElement) {
+                fullscreenIcon.classList.remove("bi-arrows-fullscreen");
+                fullscreenIcon.classList.add("bi-arrows-collapse");
+            } else {
+                fullscreenIcon.classList.remove("bi-arrows-collapse");
+                fullscreenIcon.classList.add("bi-arrows-fullscreen");
+            }
+        });
+
+
     </script>
 
     {% block game_scripts %}
