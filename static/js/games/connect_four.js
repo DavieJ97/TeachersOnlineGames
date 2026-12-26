@@ -60,6 +60,7 @@
         el["close-result-btn"].addEventListener("click", closeResult);
         createColumnControls();
         renderBoard();
+        UndoSystem.setRestoreCallback(restoreFromSnapshot);
     }
 
     async function handleLessonLoad(event) {
@@ -157,6 +158,7 @@
         animating = false;
         currentTeam = mode === "infinite" ? (round - 1) % 2 : 0;
         el["round-number"].textContent = String(round);
+        UndoSystem.clearHistory();
         renderBoard();
         renderScoreboard();
         setTurnMessage(`${TEAMS[currentTeam].name}'s turn. Make a sentence, then choose a column.`);
@@ -171,6 +173,13 @@
             return;
         }
 
+        UndoSystem.recordMove({
+            board: board.map(row => row.slice()),
+            currentTeam,
+            round,
+            scores: TEAMS.map(team => team.score),
+            active
+        });
         animating = true;
         el["column-controls"].classList.add("controls-disabled");
         el["reset-game-btn"].disabled = true;
@@ -489,4 +498,22 @@
         return image;
     }
 
+    function restoreFromSnapshot(snapshot) {
+        if (animating) return;
+        if (!snapshot || !snapshot.board || !Array.isArray(snapshot.board)) return;
+        board = snapshot.board.map(row => row.slice());
+        currentTeam = snapshot.currentTeam ?? 0;
+        round = snapshot.round ?? 1;
+        TEAMS.forEach((team, index) => {
+            team.score = snapshot.scores?.[index] ?? 0;
+        });
+        active = snapshot.active ?? true;
+        hideResult()
+        renderBoard();
+        renderScoreboard();
+        setTurnMessage(`${TEAMS[currentTeam].name}'s turn. Make a sentence, then choose a column.`);
+    }
+
 })();
+
+

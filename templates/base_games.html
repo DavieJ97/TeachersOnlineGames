@@ -39,6 +39,17 @@
 
         <div class="game-navbar-buttons">
             <button type="button"
+                    id="undo-button"
+                    class="game-undo-button"
+                    aria-label="Undo last move"
+                    title="Undo last move"
+                    disabled>
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+
+            </button>
+
+            <button type="button"
                     id="fullscreen-toggle"
                     class="game-fullscreen-button"
                     aria-label="Toggle fullscreen"
@@ -148,6 +159,8 @@
 
 
     </script>
+
+    <script src="{{ url_for('static', filename='js/shared/undo.js') }}"></script>
 
     {% block game_scripts %}
     {% endblock %}

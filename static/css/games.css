@@ -234,6 +234,26 @@ main {
     color: var(--bs-warning);
 }
 
+/* Undo button (Day 7 practical) — styles only; all JS logic is Dawid's */
+.game-undo-button {
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--bs-light);
+
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.game-undo-button:hover {
+    color: var(--bs-warning);
+}
+
+.game-undo-button:disabled {
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
 #help-window {
     width: 100%;
     max-width: 1200px;
