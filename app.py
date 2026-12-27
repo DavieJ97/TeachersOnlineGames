@@ -1025,6 +1025,10 @@ def classroom_pirates():
 def connect_four():
     return render_template("games/connect_four.html")
 
+@app.route("/games/spots-spiders")
+def spots_spiders():
+    return render_template("games/spots_spiders.html")
+
 @app.route("/games/review_questions/<game_name>")
 def review_questions(game_name):
     if not session.get("user_id"):

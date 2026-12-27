@@ -1,0 +1,33 @@
+<!-- ===================================================== -->
+<!-- SHARED COMPONENT: TEAM CHARACTER SELECT               -->
+<!-- Reusable overlay: each team picks a board piece from  -->
+<!-- a shared pool. Used with js/shared/character_select.js-->
+<!-- and css/character_select.css.                         -->
+<!-- ===================================================== -->
+
+<div id="character-select-overlay" role="dialog" aria-modal="true" aria-labelledby="character-select-title" hidden>
+
+    <div id="character-select-window">
+
+        <h2 id="character-select-title">
+            Team 1: Choose Your Character
+        </h2>
+
+        <p id="character-select-hint">
+            Pick a game piece for your team.
+        </p>
+
+        <div id="character-select-grid">
+            <!-- JavaScript builds the character options here -->
+        </div>
+
+        <button id="character-select-confirm"
+                type="button"
+                class="btn btn-success game-button"
+                disabled>
+            Confirm
+        </button>
+
+    </div>
+
+</div>

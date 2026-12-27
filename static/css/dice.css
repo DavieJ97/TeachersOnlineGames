@@ -1,0 +1,254 @@
+/* =====================================================
+   dice.css — SHARED CSS 3D DICE COMPONENT
+   Pure CSS 3D cube(s) with CSS pips. ZERO images.
+   Pair with: js/shared/dice.js
+   ===================================================== */
+
+/* Backdrop shown only while choosing to roll. */
+#dice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4500;
+    display: flex;
+    flex-direction: column;
+    /* Anchor controls low so the floating dice above never
+       cover the ROLL button. */
+    justify-content: flex-end;
+    align-items: center;
+    gap: 34px;
+    padding-bottom: 9vh;
+    background: rgba(2, 6, 23, .78);
+    animation: dice-fade 200ms ease-out both;
+    transition: opacity 400ms ease, visibility 400ms ease;
+}
+
+/* Physical-dice mode has no floating dice — keep it centred. */
+#dice-overlay.physical {
+    justify-content: center;
+    padding-bottom: 18px;
+}
+
+#dice-overlay.cleared {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#dice-overlay[hidden] {
+    display: none !important;
+}
+
+#dice-roll-btn {
+    min-width: 150px;
+    padding: 16px 38px;
+    margin-top: 14px;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: .08em;
+    color: #fff;
+    border: 2px solid #fbbf24;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    box-shadow: 0 8px 24px #0008, inset 0 2px 0 #fde68a;
+    cursor: pointer;
+    transition: transform 120ms ease, filter 120ms ease;
+}
+
+#dice-roll-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    filter: brightness(1.1);
+}
+
+#dice-roll-btn:disabled {
+    opacity: .6;
+    cursor: default;
+    transform: none;
+}
+
+/* Physical-dice mode: teacher taps the number they rolled. */
+#dice-number-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(64px, 1fr));
+    gap: 12px;
+    width: min(92vw, 520px);
+    margin-bottom: 28px;
+}
+
+.dice-number-btn {
+    padding: clamp(10px, 2.4vmin, 18px) 0;
+    font-size: clamp(1.1rem, 3.4vw, 1.6rem);
+    font-weight: 900;
+    color: #e2e8f0;
+    border: 2px solid #475569;
+    border-radius: 14px;
+    background: #0f172a;
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.dice-number-btn:hover {
+    border-color: #fbbf24;
+    color: #fde68a;
+    transform: translateY(-2px) scale(1.05);
+}
+
+/* The persistent dice stage. Lives outside the backdrop so it can
+   stay on screen after the overlay clears, then glide to the board. */
+#dice-stage {
+    position: fixed;
+    z-index: 4600;
+    left: 50%;
+    top: 32%;
+    display: flex;
+    gap: 34px;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1);
+    transition: left 700ms cubic-bezier(.22, .9, .3, 1.05),
+                top 700ms cubic-bezier(.22, .9, .3, 1.05),
+                transform 700ms ease;
+}
+
+#dice-stage[hidden] {
+    display: none !important;
+}
+
+#dice-stage.docked {
+    transition-duration: 800ms;
+}
+
+/* ---------------- 3D CUBE ---------------- */
+
+.die {
+    --die-size: clamp(90px, 16vmin, 150px);
+    --die-half: calc(var(--die-size) / 2);
+    width: var(--die-size);
+    height: var(--die-size);
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 900ms cubic-bezier(.2, .8, .25, 1);
+}
+
+/* Continuous spin while "rolling". */
+.die.rolling {
+    animation: die-spin .55s linear infinite;
+}
+
+@keyframes die-spin {
+    from {
+        transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg);
+    }
+}
+
+/* Shrink + bounce while spinning. */
+.die-roller.rolling {
+    animation: die-toss 1.5s ease both;
+}
+
+@keyframes die-toss {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(.55);
+    }
+    55% {
+        transform: scale(.55) translateY(0);
+    }
+    70% {
+        transform: scale(.7) translateY(-26px);
+    }
+    85% {
+        transform: scale(.75) translateY(0);
+    }
+    93% {
+        transform: scale(.75) translateY(-10px);
+    }
+    100% {
+        transform: scale(.8) translateY(0);
+    }
+}
+
+/* Small landing bounce once the result is set. */
+.die-roller.settled {
+    animation: die-settle 500ms cubic-bezier(.2, .9, .3, 1.3) both;
+}
+
+@keyframes die-settle {
+    0% {
+        transform: scale(.8);
+    }
+    60% {
+        transform: scale(.92);
+    }
+    100% {
+        transform: scale(.85);
+    }
+}
+
+.die-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 12%;
+    gap: 6%;
+    border-radius: 16%;
+    background: linear-gradient(145deg, #ffffff, #e2e8f0);
+    box-shadow: inset 0 0 0 2px #cbd5e1;
+    backface-visibility: hidden;
+}
+
+.die-face .pip {
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #64748b, #0f172a);
+    box-shadow: inset 0 -1px 2px #ffffff40;
+    align-self: center;
+    justify-self: center;
+}
+
+/* Pip placement on the 3x3 grid (1-based cells). */
+.die-face .pip.c1 { grid-area: 1 / 1; }
+.die-face .pip.c3 { grid-area: 1 / 3; }
+.die-face .pip.c4 { grid-area: 2 / 1; }
+.die-face .pip.c5 { grid-area: 2 / 2; }
+.die-face .pip.c6 { grid-area: 2 / 3; }
+.die-face .pip.c7 { grid-area: 3 / 1; }
+.die-face .pip.c9 { grid-area: 3 / 3; }
+
+/* Face orientations. */
+.die-face[data-face="1"] { transform: rotateY(0deg) translateZ(var(--die-half)); }
+.die-face[data-face="2"] { transform: rotateY(90deg) translateZ(var(--die-half)); }
+.die-face[data-face="3"] { transform: rotateX(90deg) translateZ(var(--die-half)); }
+.die-face[data-face="4"] { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+.die-face[data-face="5"] { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+.die-face[data-face="6"] { transform: rotateY(180deg) translateZ(var(--die-half)); }
+
+/* Cube rotations that bring a face to the viewer (plus full turns). */
+.die[data-show="1"] { transform: rotateX(0deg) rotateY(0deg); }
+.die[data-show="2"] { transform: rotateY(-90deg); }
+.die[data-show="3"] { transform: rotateX(-90deg); }
+.die[data-show="4"] { transform: rotateX(90deg); }
+.die[data-show="5"] { transform: rotateY(90deg); }
+.die[data-show="6"] { transform: rotateY(180deg); }
+
+@keyframes dice-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .die.rolling,
+    .die-roller.rolling,
+    .die-roller.settled,
+    #dice-overlay {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

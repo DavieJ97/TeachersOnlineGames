@@ -1,0 +1,489 @@
+/* =====================================================
+   spots_spiders.css — Spots and Spider Webs game styles
+   Board adapted from Tay's Spots and Spider Webs PPT
+   (taysteachingtoolkit.com — educational, non-commercial).
+   ===================================================== */
+
+/* Game font: AQ Hand Graffiti (freeware, non-commercial — matches the
+   site's educational, non-commercial license). */
+@font-face {
+    font-family: "AQ Hand Graffiti";
+    src: url("../fonts/spots_spiders/AqHandGraffitiRegular-7O32K.otf")
+        format("opentype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AQ Hand Graffiti";
+    src: url("../fonts/spots_spiders/AqHandGraffitiBold-woxYx.otf")
+        format("opentype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+body.game-app {
+    color: #fff;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .45)),
+        url("../images/games/spots_spiders/backgrounds/intro_background.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
+
+/* Setup screen: Tay's logo as the title. */
+#setup-screen #game-title {
+    width: min(100%, 620px);
+    height: 200px;
+    margin: 0 auto 0.25rem;
+    overflow: hidden;
+    text-indent: -9999px;
+    background:
+        url("../images/games/spots_spiders/other/logo.webp")
+        center / contain no-repeat;
+}
+
+#setup-screen .setup-box {
+    width: min(100%, 560px);
+    border: 1px solid #475569;
+    border-radius: 18px;
+}
+
+/* The site-wide `.setup-box input { width: 120px }` rule (games.css)
+   stretches the dice radios into wide ovals. Reset to the
+   Bootstrap default so they stay round. */
+#setup-screen .setup-box input[type="radio"],
+#setup-screen .setup-box .form-check-input {
+    width: 20px;
+    padding: 0;
+    border: none;
+    text-align: left;
+}
+
+/* ---------------- MAIN LAYOUT ----------------
+   Board full-width on top, question grid below. */
+
+#main-screen {
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding: 10px clamp(10px, 2.5vw, 28px) 36px;
+}
+
+#main-screen[hidden] {
+    display: none !important;
+}
+
+#board {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#board-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#piece-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ---------------- CHARACTER PIECES ---------------- */
+
+.piece {
+    position: absolute;
+    width: 5.4%;
+    transform: translate(-50%, -58%);
+    transition: left 380ms ease, top 380ms ease, transform 300ms ease, opacity 380ms ease;
+    will-change: left, top;
+}
+
+/* Every character renders in the same square box so differing
+   source image sizes can't make some pieces look bigger. */
+.piece img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55));
+    pointer-events: none;
+}
+
+/* Active team: bigger and always the topmost piece. Everyone else:
+   smaller, sitting in their OFFSETS slot around the block (the
+   sideways shift comes from OFFSETS in the JS, not from CSS). */
+.piece.active {
+    z-index: 40;
+    transform: translate(-50%, -58%) scale(1.25);
+}
+
+.piece.inactive {
+    z-index: 10;
+    transform: translate(-50%, -58%) scale(.75);
+}
+
+.piece.active img {
+    filter: drop-shadow(0 0 6px rgba(253, 224, 71, .95))
+            drop-shadow(0 3px 4px rgba(0, 0, 0, .55));
+}
+
+/* Hop: upside-down-U arc, played for EVERY square moved. */
+.piece.hopping img {
+    animation: piece-hop 420ms cubic-bezier(.34, .9, .4, 1.1) both;
+}
+
+@keyframes piece-hop {
+    0% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-115%) scale(1.14);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Web boost: shoot forward with a glow. */
+.piece.web-boost img {
+    animation: web-zoom 700ms ease both;
+}
+
+@keyframes web-zoom {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 #7dd3fc);
+    }
+    35% {
+        transform: scale(1.35) rotate(-6deg);
+        filter: drop-shadow(0 0 16px #7dd3fc);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 2px #7dd3fc);
+    }
+}
+
+/* Spot fall: wobble + sink. */
+.piece.spot-fall img {
+    animation: spot-sink 800ms ease both;
+}
+
+@keyframes spot-sink {
+    0% {
+        transform: rotate(0deg) translateY(0);
+    }
+    20% {
+        transform: rotate(-9deg) translateY(6%);
+    }
+    40% {
+        transform: rotate(8deg) translateY(10%);
+        opacity: .75;
+    }
+    60% {
+        transform: rotate(-6deg) translateY(6%);
+    }
+    100% {
+        transform: rotate(0deg) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Finish celebration. */
+.piece.finished img {
+    animation: piece-finish 900ms ease-in-out infinite alternate;
+}
+
+@keyframes piece-finish {
+    from {
+        transform: translateY(0) scale(1);
+    }
+    to {
+        transform: translateY(-18%) scale(1.12);
+    }
+}
+
+/* ---------------- QUESTION GRID ----------------
+   Below the board, 5 cards per row. */
+
+#question-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(10px, 1.6vw, 18px);
+    width: min(100%, 900px);
+    margin: 18px auto 0;
+}
+
+/* Question cards: Tay's card art, rotated 90 degrees as specified.
+   The ::before layer is oversized so the rotated landscape art fills
+   the portrait card; the number stays readable on top.
+   isolation: isolate + z-index: -1 below keeps the art BEHIND the
+   number text (a bare text node can't be lifted with .question-card
+   > *, since that only targets elements). */
+.question-card {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "AQ Hand Graffiti", cursive;
+    font-size: clamp(2.5rem, 4.8vw, 4.4rem);
+    font-weight: 900;
+    color: #fff;
+    /* White number with a thick black border, like the other games. */
+    -webkit-text-stroke: clamp(5px, .9vmin, 8px) #000;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 4px rgba(0, 0, 0, .55);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.question-card::before {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform: rotate(90deg);
+    z-index: -1;
+}
+
+.question-card:nth-child(odd)::before {
+    background-image: url("../images/games/spots_spiders/backgrounds/card_1.webp");
+}
+
+.question-card:nth-child(even)::before {
+    background-image: url("../images/games/spots_spiders/backgrounds/card_2.webp");
+}
+
+.question-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.question-card:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .45);
+}
+
+.question-card.used-card {
+    opacity: .4;
+    filter: grayscale(.7);
+    cursor: default;
+}
+
+.question-card.used-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* ---------------- QUESTION OVERLAY ---------------- */
+
+#question-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, .78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: .4s;
+}
+
+#question-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+#question-card {
+    width: 90vw;
+    height: 90vh;
+    max-width: 1100px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.5vmin, 18px);
+    padding: clamp(12px, 4vmin, 40px);
+    border-radius: 20px;
+    background-image: url("../images/games/spots_spiders/backgrounds/question_background.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .5);
+}
+
+#instruction {
+    flex: 0 0 auto;
+    min-height: clamp(42px, 9vh, 76px);
+    display: grid;
+    place-items: center;
+    margin-bottom: 0;
+    padding: .25em .5em;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, .8);
+    font-size: clamp(2rem, 4vmin, 3.2rem);
+    font-weight: 800;
+}
+
+#question-box {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    color: #111;
+    border-radius: 14px;
+    font-size: clamp(1rem, 3.5vmin, 2.4rem);
+}
+
+#question-text {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: .5em;
+}
+
+#question-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+#answer-box {
+    display: none;
+    flex: 0 0 auto;
+    min-height: clamp(42px, 8vh, 70px);
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: rgba(34, 197, 94, .25);
+    border: 2px solid #22c55e;
+    font-size: clamp(.9rem, 2.5vmin, 1.7rem);
+    font-weight: 800;
+}
+
+#question-buttons {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(8px, 2vmin, 24px);
+}
+
+.image-btn {
+    width: clamp(52px, 10vmin, 88px);
+    height: clamp(52px, 10vmin, 88px);
+    border: none;
+    color: transparent;
+    background-color: transparent;
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#correct-btn {
+    background-image: url("../images/games/spots_spiders/buttons/correct.webp");
+}
+
+#incorrect-btn {
+    background-image: url("../images/games/spots_spiders/buttons/incorrect.webp");
+}
+
+#show-answer-btn {
+    width: clamp(150px, 32vw, 380px);
+    max-width: 100%;
+    height: auto;
+    padding: clamp(8px, 1.5vmin, 16px);
+    font-size: clamp(.9rem, 2.5vmin, 1.5rem);
+    color: #fff;
+}
+
+/* ---------------- TURN RESULT / CONTINUE OVERLAYS ---------------- */
+
+#turn-result-overlay,
+#continue-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4800;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    background: rgba(2, 6, 23, .82);
+}
+
+#turn-result-overlay[hidden],
+#continue-overlay[hidden] {
+    display: none !important;
+}
+
+#turn-result-window,
+#continue-window {
+    width: min(100%, 520px);
+    padding: clamp(22px, 5vw, 36px);
+    border: 1px solid #64748b;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    box-shadow: 0 24px 80px #0009;
+    text-align: center;
+}
+
+#turn-result-title {
+    font-weight: 900;
+    font-size: clamp(1.6rem, 5.5vw, 2.4rem);
+    margin-bottom: 10px;
+}
+
+#turn-result-message {
+    color: #e2e8f0;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    margin-bottom: 22px;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+
+@media (max-width: 768px) {
+    #question-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .question-card {
+        font-size: clamp(1.3rem, 5.5vw, 2rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .piece img,
+    .question-card,
+    #question-overlay,
+    #turn-result-overlay,
+    #continue-overlay {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,128 @@
+/* =====================================================
+   character_select.css — SHARED COMPONENT STYLES
+   Team character-picker overlay.
+   Pair with: templates/components/games/character_select.html
+              js/shared/character_select.js
+   ===================================================== */
+
+#character-select-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    background: rgba(2, 6, 23, .85);
+    animation: character-select-fade 200ms ease-out both;
+}
+
+#character-select-overlay[hidden] {
+    display: none !important;
+}
+
+#character-select-window {
+    width: min(100%, 780px);
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid #64748b;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    box-shadow: 0 24px 80px #0009;
+    text-align: center;
+}
+
+#character-select-title {
+    margin: 0 0 6px;
+    font-weight: 900;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+}
+
+#character-select-hint {
+    margin: 0 0 20px;
+    color: #cbd5e1;
+}
+
+#character-select-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(12px, 2.5vw, 22px);
+    margin-bottom: 24px;
+    min-height: 150px;
+}
+
+.character-option {
+    width: clamp(88px, 16vw, 132px);
+    padding: 10px 8px 12px;
+    border: 2px solid #475569;
+    border-radius: 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.character-option img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    animation: character-idle-wobble 3.2s ease-in-out infinite;
+}
+
+.character-option:hover:not(:disabled) {
+    transform: translateY(-5px) scale(1.06);
+    border-color: #e2e8f0;
+}
+
+.character-option.selected {
+    border-color: #22c55e;
+    box-shadow: 0 0 18px #22c55e66;
+    transform: translateY(-4px) scale(1.05);
+}
+
+/* Prize-wheel entrance: options spin in, staggered by JS. */
+.character-option.wheel-in {
+    animation: character-wheel-in 700ms cubic-bezier(.2, .9, .3, 1.05) both;
+}
+
+@keyframes character-wheel-in {
+    from {
+        transform: rotateY(540deg) scale(.3);
+        opacity: 0;
+    }
+    to {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes character-idle-wobble {
+    0%, 100% {
+        transform: rotate(-3deg);
+    }
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes character-select-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .character-option,
+    .character-option img,
+    #character-select-overlay {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

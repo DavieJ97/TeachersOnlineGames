@@ -1,0 +1,409 @@
+{% extends "base_games.html" %}
+
+{% block title %}
+    Spots and Spider Webs | TeachersOnline
+{% endblock %}
+
+{% block game_styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/spots_spiders.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/character_select.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/dice.css') }}">
+{% endblock %}
+
+{% block game_content %}
+
+<!-- ========================= -->
+<!-- SETUP SCREEN              -->
+<!-- ========================= -->
+
+{% set game_name = "spots_spiders" %}
+{% set game_title = "Spots and Spider Webs" %}
+{% set game_description -%}
+Download the original PowerPoint game by Tay's Teaching Toolkit <a href="https://taysteachingtoolkit.com/b/spots-and-spider-webs" target="_blank" rel="noopener noreferrer">here!</a>
+{%- endset %}
+{% set lesson_create_link = url_for('review_questions', game_name=game_name) %}
+
+{% include "components/games/spots_spiders_setup.html" %}
+
+
+<!-- ========================= -->
+<!-- MAIN GAME                 -->
+<!-- ========================= -->
+
+<section id="main-screen" hidden>
+
+    <div id="board">
+
+        <img id="board-background"
+             src="{{ url_for('static', filename='images/games/spots_spiders/backgrounds/board_background.webp') }}"
+             alt="Spots and Spider Webs game board">
+
+        <div id="piece-layer">
+            <!-- JavaScript places the team character pieces here -->
+        </div>
+
+    </div>
+
+    <div id="question-grid">
+        <!-- Question cards go here -->
+    </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- CHARACTER SELECT OVERLAY  -->
+<!-- (shared component)        -->
+<!-- ========================= -->
+
+{% include "components/games/character_select.html" %}
+
+
+<!-- ========================= -->
+<!-- QUESTION OVERLAY          -->
+<!-- ========================= -->
+
+{% include "components/games/question_overlay.html" %}
+
+
+<!-- ========================= -->
+<!-- TURN RESULT OVERLAY       -->
+<!-- ========================= -->
+
+<div id="turn-result-overlay" hidden>
+
+    <div id="turn-result-window">
+
+        <h2 id="turn-result-title"></h2>
+
+        <p id="turn-result-message"></p>
+
+        <button id="turn-result-btn"
+                type="button"
+                class="btn btn-success game-button">
+            Continue
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ========================= -->
+<!-- CONTINUE? OVERLAY         -->
+<!-- (questions ran out)       -->
+<!-- ========================= -->
+
+<div id="continue-overlay" hidden>
+
+    <div id="continue-window">
+
+        <h2>All questions used!</h2>
+
+        <p>Do you want to continue playing with the same questions?</p>
+
+        <div class="d-flex justify-content-center gap-3 mt-4">
+
+            <button id="continue-yes-btn"
+                    type="button"
+                    class="btn btn-success game-button">
+                Continue
+            </button>
+
+            <button id="continue-no-btn"
+                    type="button"
+                    class="btn btn-danger game-button">
+                End Game
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block help_title %}
+Spots and Spider Webs — How to Play
+{% endblock %}
+
+{% block help_content %}
+
+<div class="spots-help">
+
+    <!-- ========================================= -->
+    <!-- GAME OVERVIEW -->
+    <!-- ========================================= -->
+
+    <section class="mb-4">
+
+        <h2 class="fs-5 fw-bold">
+            🕸️ What is Spots and Spider Webs?
+        </h2>
+
+        <p>
+            Spots and Spider Webs is a team board race. Teams answer
+            questions to earn dice rolls, then race their characters
+            from START to the FINISH spider web.
+        </p>
+
+        <p>
+            Land on a <strong>spider web</strong> and you shoot
+            <strong>forward</strong> along its strand. Land on an ink
+            <strong>spot</strong> and you fall <strong>back</strong>!
+        </p>
+
+        <p class="mb-0">
+            The first team to reach the FINISH web is the winner.
+        </p>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- GETTING STARTED -->
+    <!-- ========================================= -->
+
+    <section class="mb-4">
+
+        <h2 class="fs-5 fw-bold">
+            🎮 Getting Started
+        </h2>
+
+        <ol class="ps-3">
+
+            <li class="mb-2">
+                Choose the number of teams
+                (2–6).
+            </li>
+
+            <li class="mb-2">
+                Choose your dice:
+                <strong>virtual</strong> (one die, 1–6) or
+                <strong>physical</strong> classroom dice
+                (1 die = 1–6, or 2 dice = 2–12).
+            </li>
+
+            <li class="mb-2">
+                Each team picks a character piece on the wheel.
+            </li>
+
+            <li>
+                Choose <strong>Start Game</strong> for the demo questions,
+                or load / create a lesson pack.
+            </li>
+
+        </ol>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- HOW TO PLAY -->
+    <!-- ========================================= -->
+
+    <section class="mb-4">
+
+        <h2 class="fs-5 fw-bold">
+            🎲 How to Play
+        </h2>
+
+        <ol class="ps-3">
+
+            <li class="mb-2">
+                The current team picks a numbered question card.
+            </li>
+
+            <li class="mb-2">
+                A student answers the question, then the teacher marks it
+                correct or incorrect.
+            </li>
+
+            <li class="mb-2">
+                <strong>Correct:</strong> the team rolls the dice and their
+                character hops forward, square by square.
+            </li>
+
+            <li class="mb-2">
+                <strong>Incorrect:</strong> the turn passes to the next team.
+            </li>
+
+            <li>
+                Land on a web — zoom ahead. Land on a spot — slide back.
+                First to FINISH wins!
+            </li>
+
+        </ol>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- THE BOARD -->
+    <!-- ========================================= -->
+
+    <section class="mb-4">
+
+        <h2 class="fs-5 fw-bold">
+            🕸️ Webs and Spots
+        </h2>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <div class="card h-100">
+
+                    <div class="card-body text-center">
+
+                        <img src="{{ url_for('static', filename='images/games/spots_spiders/other/web_image.webp') }}"
+                             alt="Spider web square" class="img-fluid mb-2" style="max-height:110px">
+
+                        <h3 class="fs-6 fw-bold">Spider Webs — go forward!</h3>
+
+                        <p class="mb-0">
+                            2 → 4 · 7 → 10 · 11 → 19 ·
+                            16 → 33 · 25 → 27
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="card h-100">
+
+                    <div class="card-body text-center">
+
+                        <img src="{{ url_for('static', filename='images/games/spots_spiders/other/spot_image.webp') }}"
+                             alt="Ink spot square" class="img-fluid mb-2" style="max-height:110px">
+
+                        <h3 class="fs-6 fw-bold">Ink Spots — fall back!</h3>
+
+                        <p class="mb-0">
+                            12 → 1 · 21 → 9 · 29 → 17 ·
+                            32 → 13 · 36 → 24
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- DICE OPTIONS -->
+    <!-- ========================================= -->
+
+    <section class="mb-4">
+
+        <h2 class="fs-5 fw-bold">
+            🎲 Dice Options
+        </h2>
+
+        <ul class="ps-4 mb-0">
+
+            <li class="mb-2">
+                <strong>Virtual dice</strong> —
+                tap ROLL and one animated die gives 1–6.
+            </li>
+
+            <li class="mb-2">
+                <strong>1 physical die</strong> —
+                roll a real die, then tap the number (1–6) on screen.
+            </li>
+
+            <li>
+                <strong>2 physical dice</strong> —
+                roll two real dice, then tap the total (2–12) on screen.
+            </li>
+
+        </ul>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- TEACHER TIPS -->
+    <!-- ========================================= -->
+
+    <section>
+
+        <h2 class="fs-5 fw-bold">
+            👩‍🏫 Tips for Teachers
+        </h2>
+
+        <ul class="ps-4 mb-0">
+
+            <li class="mb-2">
+                Require a correct answer before letting a team roll.
+            </li>
+
+            <li class="mb-2">
+                For speaking practice, have students answer in a full
+                sentence.
+            </li>
+
+            <li class="mb-2">
+                When the questions run out you can continue with the same
+                set — cards reset and every question is live again.
+            </li>
+
+            <li>
+                For the classic finale, have the winning team beat the
+                spider at FINISH with rock–paper–scissors!
+            </li>
+
+        </ul>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block game_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/shared/lessonLoader.js') }}">
+</script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/shared/question_grid.js') }}">
+</script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/shared/ui.js') }}">
+</script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/shared/character_select.js') }}">
+</script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/shared/dice.js') }}">
+</script>
+
+<script defer
+        src="{{ url_for('static',
+        filename='js/games/spots_spiders.js') }}">
+</script>
+{% endblock %}
