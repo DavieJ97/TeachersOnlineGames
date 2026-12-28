@@ -476,7 +476,7 @@ body.game-app {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (html:not(.force-animations)) {
     .piece img,
     .question-card,
     #question-overlay,

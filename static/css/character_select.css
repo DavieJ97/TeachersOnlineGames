@@ -117,7 +117,7 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (html:not(.force-animations)) {
     .character-option,
     .character-option img,
     #character-select-overlay {
