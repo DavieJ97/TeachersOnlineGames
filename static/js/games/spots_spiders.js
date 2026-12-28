@@ -386,12 +386,18 @@ function openQuestion(index) {
 
     game.busy = true;
 
+    // Duck the music while the question overlay is up (like the other games).
+    sounds.music.volume = 0.1;
+
     questionOverlay.classList.add("show");
 }
 
 function closeQuestion() {
     questionOverlay.classList.remove("show");
     answerBox.style.display = "none";
+
+    // Back to the normal music level once the overlay is gone.
+    sounds.music.volume = 0.3;
 }
 
 incorrectButton.addEventListener("click", () => {
